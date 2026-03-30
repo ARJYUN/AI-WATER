@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Data Centres{% endblock %}
+{% block page_title %}Data Centres{% endblock %}
+{% block breadcrumb %}Data / Data Centres{% endblock %}
+
+{% block topbar_actions %}
+{% if current_user.is_admin %}
+<button class="btn btn-primary btn-sm" onclick="openModal('addDcModal')">＋ Add Centre</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><span class="icon">🏢</span> All Data Centres ({{ dcs|length }})</span>
+    <div class="search-bar" style="width:260px">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="dcSearch" placeholder="Search centres…">
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table id="dcTable">
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Location</th><th>Workloads</th><th>Cooling</th>
+          {% if current_user.is_admin %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for dc in dcs %}
+        <tr>
+          <td class="text-muted">{{ dc.data_center_id }}</td>
+          <td>{{ dc.name }}</td>
+          <td>{{ dc.location }}</td>
+          <td><span class="badge badge-teal">{{ dc.workloads|length }}</span></td>
+          <td>
+            {% if dc.cooling_system %}
+              <span class="badge badge-cyan">{{ dc.cooling_system.type }}</span>
+            {% else %}
+              <span class="badge badge-rose">None</span>
+            {% endif %}
+          </td>
+          {% if current_user.is_admin %}
+          <td>
+            <div class="d-flex gap-8">
+              <button class="btn btn-ghost btn-sm"
+                onclick="openModal('editDcModal{{ dc.data_center_id }}')">✏️</button>
+              <form method="POST"
+                action="{{ url_for('datacenters.delete_datacenter', dc_id=dc.data_center_id) }}"
+                onsubmit="return confirm('Delete {{ dc.name }}? This will cascade-delete all related records.')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+              </form>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+        {% if not dcs %}
+        <tr><td colspan="6">
+          <div class="empty-state"><div class="empty-icon">🏢</div><p>No data centres yet.</p></div>
+        </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if current_user.is_admin %}
+<!-- Add Modal -->
+<div id="addDcModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Data Centre</div>
+      <button class="modal-close" onclick="closeModal('addDcModal')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('datacenters.add_datacenter') }}">
+      <div class="form-group"><label>Name</label><input name="name" placeholder="AquaCore Alpha" required></div>
+      <div class="form-group"><label>Location</label><input name="location" placeholder="Singapore" required></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('addDcModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Centre</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Modals -->
+{% for dc in dcs %}
+<div id="editDcModal{{ dc.data_center_id }}" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Data Centre</div>
+      <button class="modal-close" onclick="closeModal('editDcModal{{ dc.data_center_id }}')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('datacenters.edit_datacenter', dc_id=dc.data_center_id) }}">
+      <div class="form-group"><label>Name</label><input name="name" value="{{ dc.name }}" required></div>
+      <div class="form-group"><label>Location</label><input name="location" value="{{ dc.location }}" required></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('editDcModal{{ dc.data_center_id }}')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — AquaCore</title>
+  <meta name="description" content="Sign in to AquaCore to monitor AI data centre water usage.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-bg"></div>
+
+  <div class="login-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="flash {{ category }}" style="margin-bottom:12px">
+        <span>{{ message }}</span>
+      </div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">💧</div>
+        <h2>AquaCore</h2>
+        <p>AI Data Centre Water Intelligence Platform</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.login') }}">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="admin@aquacore.com" required autofocus>
+        </div>
+        <div class="form-group" style="margin-bottom:28px">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="login-btn">Sign In →</button>
+      </form>
+
+      <div style="text-align:center;margin-top:24px">
+        <span class="text-muted">Default: admin@aquacore.com / admin123</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

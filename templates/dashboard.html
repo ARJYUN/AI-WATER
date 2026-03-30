@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Overview / Live Metrics{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon teal">🏢</div>
+    <div class="stat-value">{{ total_dc }}</div>
+    <div class="stat-label">Total Data Centres</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon cyan">💧</div>
+    <div class="stat-value">{{ "{:,.0f}".format(water_today) }}L</div>
+    <div class="stat-label">Water Used Today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber">📅</div>
+    <div class="stat-value">{{ "{:,.0f}".format(water_month) }}L</div>
+    <div class="stat-label">Water Used This Month</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon teal">🤖</div>
+    <div class="stat-value">{{ active_workloads }}</div>
+    <div class="stat-label">Active AI Workloads</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon rose">📋</div>
+    <div class="stat-value">{{ log_count }}</div>
+    <div class="stat-label">Optimization Logs</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-grid">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><span class="icon">📈</span> Water Consumption — Last 30 Days</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="waterTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><span class="icon">🤖</span> Water Usage by Workload Type</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="workloadWaterChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

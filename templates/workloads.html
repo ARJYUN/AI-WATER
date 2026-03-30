@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}AI Workloads{% endblock %}
+{% block page_title %}AI Workloads{% endblock %}
+{% block breadcrumb %}Data / AI Workloads{% endblock %}
+
+{% block topbar_actions %}
+{% if current_user.is_admin %}
+<button class="btn btn-primary btn-sm" onclick="openModal('addWlModal')">＋ Add Workload</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><span class="icon">🤖</span> AI Workloads ({{ workloads|length }})</span>
+    <div class="search-bar" style="width:260px">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="workloadSearch" placeholder="Search workloads…">
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table id="workloadTable">
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Type</th><th>Data Centre</th>
+          {% if current_user.is_admin %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for wl in workloads %}
+        {% set type_badge = {
+          'Training': 'badge-teal',
+          'Inference': 'badge-cyan',
+          'Fine-tuning': 'badge-amber',
+          'Data Processing': 'badge-blue',
+          'Simulation': 'badge-purple'
+        } %}
+        <tr>
+          <td class="text-muted">{{ wl.workload_id }}</td>
+          <td>{{ wl.name }}</td>
+          <td><span class="badge {{ type_badge.get(wl.type, 'badge-teal') }}">{{ wl.type }}</span></td>
+          <td>{{ wl.data_center.name if wl.data_center else '—' }}</td>
+          {% if current_user.is_admin %}
+          <td>
+            <div class="d-flex gap-8">
+              <button class="btn btn-ghost btn-sm"
+                onclick="openModal('editWlModal{{ wl.workload_id }}')">✏️</button>
+              <form method="POST" action="{{ url_for('workloads.delete_workload', wl_id=wl.workload_id) }}"
+                    onsubmit="return confirm('Delete workload {{ wl.name }}?')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+              </form>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+        {% if not workloads %}
+        <tr><td colspan="5">
+          <div class="empty-state"><div class="empty-icon">🤖</div><p>No workloads yet.</p></div>
+        </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if current_user.is_admin %}
+<!-- Add Modal -->
+<div id="addWlModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add AI Workload</div>
+      <button class="modal-close" onclick="closeModal('addWlModal')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('workloads.add_workload') }}">
+      <div class="form-group"><label>Workload Name</label><input name="name" placeholder="GPT-4 Fine-tune" required></div>
+      <div class="form-group">
+        <label>Type</label>
+        <select name="type" required>
+          <option value="">-- Select type --</option>
+          {% for t in ['Training','Inference','Fine-tuning','Data Processing','Simulation'] %}
+          <option>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Data Centre</label>
+        <select name="data_center_id">
+          <option value="">-- None --</option>
+          {% for dc in dcs %}<option value="{{ dc.data_center_id }}">{{ dc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('addWlModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Workload</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% for wl in workloads %}
+<div id="editWlModal{{ wl.workload_id }}" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Workload</div>
+      <button class="modal-close" onclick="closeModal('editWlModal{{ wl.workload_id }}')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('workloads.edit_workload', wl_id=wl.workload_id) }}">
+      <div class="form-group"><label>Name</label><input name="name" value="{{ wl.name }}" required></div>
+      <div class="form-group">
+        <label>Type</label>
+        <select name="type" required>
+          {% for t in ['Training','Inference','Fine-tuning','Data Processing','Simulation'] %}
+          <option {% if wl.type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Data Centre</label>
+        <select name="data_center_id">
+          <option value="">-- None --</option>
+          {% for dc in dcs %}
+          <option value="{{ dc.data_center_id }}" {% if wl.data_center_id == dc.data_center_id %}selected{% endif %}>{{ dc.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('editWlModal{{ wl.workload_id }}')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Monitoring{% endblock %}
+{% block page_title %}Monitoring{% endblock %}
+{% block breadcrumb %}Operations / Monitoring Assignments{% endblock %}
+
+{% block topbar_actions %}
+{% if current_user.is_admin %}
+<button class="btn btn-primary btn-sm" onclick="openModal('addMonModal')">＋ Assign</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><span class="icon">👁️</span>
+      {% if is_admin %}All Monitoring Assignments{% else %}Your Assigned Data Centres{% endif %}
+      ({{ assignments|length }})
+    </span>
+    {% if is_admin %}
+    <div class="search-bar" style="width:240px">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="monSearch" placeholder="Search…">
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="table-wrapper">
+    <table id="monTable">
+      <thead>
+        {% if is_admin %}
+        <tr><th>User</th><th>Email</th><th>Data Centre</th><th>Location</th><th>Action</th></tr>
+        {% else %}
+        <tr><th>Data Centre</th><th>Location</th></tr>
+        {% endif %}
+      </thead>
+      <tbody>
+        {% for m in assignments %}
+        <tr>
+          {% if is_admin %}
+          <td>{{ m.user.name }}</td>
+          <td class="text-muted">{{ m.user.email }}</td>
+          <td>{{ m.data_center.name }}</td>
+          <td class="text-muted">{{ m.data_center.location }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('monitoring.delete_monitoring') }}"
+                  onsubmit="return confirm('Remove this assignment?')">
+              <input type="hidden" name="user_id" value="{{ m.user_id }}">
+              <input type="hidden" name="data_center_id" value="{{ m.data_center_id }}">
+              <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+            </form>
+          </td>
+          {% else %}
+          <td>{{ m.data_center.name }}</td>
+          <td class="text-muted">{{ m.data_center.location }}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+        {% if not assignments %}
+        <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👁️</div><p>No assignments yet.</p></div></td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if current_user.is_admin %}
+<div id="addMonModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Assign User to Data Centre</div>
+      <button class="modal-close" onclick="closeModal('addMonModal')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('monitoring.add_monitoring') }}">
+      <div class="form-group">
+        <label>User</label>
+        <select name="user_id" required>
+          <option value="">-- Select user --</option>
+          {% for u in users %}<option value="{{ u.user_id }}">{{ u.name }} ({{ u.email }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Data Centre</label>
+        <select name="data_center_id" required>
+          <option value="">-- Select data centre --</option>
+          {% for dc in dcs %}<option value="{{ dc.data_center_id }}">{{ dc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('addMonModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Assign</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Users & Roles{% endblock %}
+{% block page_title %}Users & Roles{% endblock %}
+{% block breadcrumb %}Admin / User Management{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary btn-sm" onclick="openModal('addUserModal')">＋ Add User</button>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><span class="icon">👥</span> Users ({{ users|length }})</span>
+    <div class="search-bar" style="width:260px">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="userSearch" placeholder="Search users…">
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table id="userTable">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="text-muted">{{ u.user_id }}</td>
+          <td>
+            <div class="d-flex align-center gap-8">
+              <div class="user-avatar" style="width:28px;height:28px;font-size:12px">{{ u.name[0].upper() }}</div>
+              {{ u.name }}
+            </div>
+          </td>
+          <td class="text-muted">{{ u.email }}</td>
+          <td>
+            <span class="badge {% if u.role and u.role.role_name == 'admin' %}badge-rose{% else %}badge-cyan{% endif %}">
+              {{ u.role.role_name if u.role else 'none' }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-8">
+              <button class="btn btn-ghost btn-sm" onclick="openModal('editUserModal{{ u.user_id }}')">✏️</button>
+              {% if u.user_id != current_user.user_id %}
+              <form method="POST" action="{{ url_for('users.delete_user', user_id=u.user_id) }}"
+                    onsubmit="return confirm('Delete user {{ u.name }}?')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addUserModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add User</div>
+      <button class="modal-close" onclick="closeModal('addUserModal')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('users.add_user') }}">
+      <div class="form-group"><label>Full Name</label><input name="name" placeholder="Jane Smith" required></div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="jane@aquacore.com" required></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="••••••••" required></div>
+      <div class="form-group">
+        <label>Role</label>
+        <select name="role_id">
+          <option value="">-- Select role --</option>
+          {% for r in roles %}<option value="{{ r.role_id }}">{{ r.role_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('addUserModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% for u in users %}
+<div id="editUserModal{{ u.user_id }}" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit User</div>
+      <button class="modal-close" onclick="closeModal('editUserModal{{ u.user_id }}')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('users.edit_user', user_id=u.user_id) }}">
+      <div class="form-group"><label>Full Name</label><input name="name" value="{{ u.name }}" required></div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" value="{{ u.email }}" required></div>
+      <div class="form-group"><label>New Password (leave blank to keep)</label><input type="password" name="password" placeholder="••••••••"></div>
+      <div class="form-group">
+        <label>Role</label>
+        <select name="role_id">
+          <option value="">-- None --</option>
+          {% for r in roles %}<option value="{{ r.role_id }}" {% if u.role_id == r.role_id %}selected{% endif %}>{{ r.role_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('editUserModal{{ u.user_id }}')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

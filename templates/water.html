@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Water Consumption{% endblock %}
+{% block page_title %}Water Consumption{% endblock %}
+{% block breadcrumb %}Data / Water Consumption{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary btn-sm" onclick="openModal('addWaterModal')">＋ Add Record</button>
+{% endblock %}
+
+{% block content %}
+<!-- Aggregate Cards -->
+{% if agg %}
+<div class="mb-24">
+  <div class="agg-grid">
+    {% for name, total in agg %}
+    <div class="agg-card">
+      <div class="dc-name">{{ name }}</div>
+      <div class="dc-value">{{ "{:,.0f}".format(total|float) }}</div>
+      <div class="dc-unit">Litres total</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Filters -->
+<div class="card">
+  <form method="GET" action="{{ url_for('water.list_water') }}">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label>Data Centre</label>
+        <select name="dc_id">
+          <option value="">All Centres</option>
+          {% for dc in dcs %}
+          <option value="{{ dc.data_center_id }}" {% if dc_filter == dc.data_center_id|string %}selected{% endif %}>{{ dc.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Workload</label>
+        <select name="wl_id">
+          <option value="">All Workloads</option>
+          {% for wl in workloads %}
+          <option value="{{ wl.workload_id }}" {% if wl_filter == wl.workload_id|string %}selected{% endif %}>{{ wl.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Date From</label>
+        <input type="date" name="date_from" value="{{ date_from or '' }}">
+      </div>
+      <div class="filter-group">
+        <label>Date To</label>
+        <input type="date" name="date_to" value="{{ date_to or '' }}">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{{ url_for('water.list_water') }}" class="btn btn-ghost btn-sm">Reset</a>
+    </div>
+  </form>
+
+  <div class="card-header" style="border-top:none">
+    <span class="card-title"><span class="icon">💧</span> Records ({{ records|length }})</span>
+    <div class="search-bar" style="width:240px">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="waterSearch" placeholder="Search…">
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table id="waterTable">
+      <thead>
+        <tr><th>#</th><th>Date</th><th>Litres Used</th><th>Data Centre</th><th>Workload</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="text-muted">{{ r.water_id }}</td>
+          <td>{{ r.date }}</td>
+          <td><span class="text-teal" style="font-weight:600">{{ "{:,.2f}".format(r.water_used_liters|float) }} L</span></td>
+          <td>{{ r.data_center.name if r.data_center else '—' }}</td>
+          <td>{{ r.workload.name if r.workload else '—' }}</td>
+          <td>
+            <div class="d-flex gap-8">
+              <button class="btn btn-ghost btn-sm" onclick="openModal('editWaterModal{{ r.water_id }}')">✏️</button>
+              <form method="POST" action="{{ url_for('water.delete_water', rec_id=r.water_id) }}"
+                    onsubmit="return confirm('Delete this record?')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        {% if not records %}
+        <tr><td colspan="6">
+          <div class="empty-state"><div class="empty-icon">💧</div><p>No records found.</p></div>
+        </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div id="addWaterModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Water Record</div>
+      <button class="modal-close" onclick="closeModal('addWaterModal')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('water.add_water') }}">
+      <div class="form-group"><label>Date</label><input type="date" name="date" required></div>
+      <div class="form-group"><label>Litres Used</label><input type="number" step="0.01" name="water_used_liters" placeholder="350.00" required></div>
+      <div class="form-group">
+        <label>Data Centre</label>
+        <select name="data_center_id">
+          <option value="">-- None --</option>
+          {% for dc in dcs %}<option value="{{ dc.data_center_id }}">{{ dc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Workload</label>
+        <select name="workload_id">
+          <option value="">-- None --</option>
+          {% for wl in workloads %}<option value="{{ wl.workload_id }}">{{ wl.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('addWaterModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% for r in records %}
+<div id="editWaterModal{{ r.water_id }}" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Record #{{ r.water_id }}</div>
+      <button class="modal-close" onclick="closeModal('editWaterModal{{ r.water_id }}')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('water.edit_water', rec_id=r.water_id) }}">
+      <div class="form-group"><label>Date</label><input type="date" name="date" value="{{ r.date }}" required></div>
+      <div class="form-group"><label>Litres Used</label><input type="number" step="0.01" name="water_used_liters" value="{{ r.water_used_liters }}" required></div>
+      <div class="form-group">
+        <label>Data Centre</label>
+        <select name="data_center_id">
+          <option value="">-- None --</option>
+          {% for dc in dcs %}<option value="{{ dc.data_center_id }}" {% if r.data_center_id == dc.data_center_id %}selected{% endif %}>{{ dc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Workload</label>
+        <select name="workload_id">
+          <option value="">-- None --</option>
+          {% for wl in workloads %}<option value="{{ wl.workload_id }}" {% if r.workload_id == wl.workload_id %}selected{% endif %}>{{ wl.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('editWaterModal{{ r.water_id }}')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

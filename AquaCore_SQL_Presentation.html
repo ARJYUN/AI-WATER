@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaCore — Absolute Master SQL presentation</title>
+    <style>
+        :root {
+            --bg: #030712;
+            --surface: #0f172a;
+            --surface-alt: #1e293b;
+            --primary: #2dd4bf;
+            --secondary: #38bdf8;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --code-bg: #000;
+            --result-bg: #000;
+        }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.5; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { text-align: center; margin-bottom: 50px; border-bottom: 2px solid var(--border); padding-bottom: 20px; }
+        h1 { color: var(--primary); font-size: 2.5rem; margin-bottom: 10px; }
+        .subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+        .window-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; margin-bottom: 50px; box-shadow: 0 15px 40px rgba(0,0,0,0.5); page-break-inside: avoid; }
+        h2 { color: var(--secondary); font-size: 1.8rem; margin: 0; padding-bottom: 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+        .window-desc { color: var(--text-muted); font-style: italic; margin: 20px 0; display: block; }
+
+        .op-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
+        .op-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .badge { font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; color: #fff; }
+        .badge-read { background: #10b981; }
+        .badge-create { background: #3b82f6; }
+        .badge-update { background: #f59e0b; }
+        .badge-delete { background: #ef4444; }
+        
+        .op-name { font-weight: 700; color: var(--primary); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-top: 15px; display: block; font-weight: 600; }
+        
+        pre { background: var(--code-bg); padding: 15px; border-radius: 8px; overflow-x: auto; border: 1px solid #1e293b; margin: 8px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #e2e8f0; }
+        .result-pre { border-color: #2dd4bf; color: #2dd4bf; }
+        
+        footer { text-align: center; margin-top: 80px; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 20px; }
+
+        @media print {
+            body { background: white; color: black; padding: 0; }
+            .container { padding: 0; width: 100%; max-width: 100%; }
+            .window-card { border: 1px solid #ddd; box-shadow: none; background: white; margin-bottom: 15px; }
+            pre { background: #f8fafc; color: black; border: 1px solid #ccc; }
+            .result-pre { background: #f0fdfa; color: #1e3a8a; }
+            .badge { border: 1px solid #000; color: black !important; background: transparent !important; }
+            h2, h1, .op-name { color: #000 !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AquaCore — Absolute Master SQL Presentation</h1>
+            <p class="subtitle">Window-Wise Action Audit: Every Raw SQL Query & Matching Terminal Result</p>
+        </header>
+
+        <!-- 1. LOGIN -->
+        <div class="window-card">
+            <h2>🔐 1. Login Window</h2>
+            <span class="window-desc">Identity verification and credential lookup.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">User Authentication</span><span class="badge badge-read">READ</span></div>
+                <span class="label">SQL QUERY</span>
+                <pre><code>SELECT * FROM User WHERE email = 'admin@aquacore.com' LIMIT 1;</code></pre>
+                <span class="label">EXPECTED TERMINAL OUTPUT</span>
+                <pre class="result-pre"><code>+---------+------------+--------------------+-----------+
+| user_id | name       | email              | role_id   |
++---------+------------+--------------------+-----------+
+| 1       | Admin User | admin@aquacore.com | 1         |
++---------+------------+--------------------+-----------+
+1 row in set (0.01 sec)</code></pre>
+            </div>
+        </div>
+
+        <!-- 2. DASHBOARD -->
+        <div class="window-card">
+            <h2>📊 2. Dashboard Window</h2>
+            <span class="window-desc">Real-time aggregations and status monitoring.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Summary Stat Counts</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT (SELECT COUNT(*) FROM DataCenter) AS DCs, 
+       (SELECT COUNT(*) FROM AI_Workload) AS Workloads, 
+       (SELECT COUNT(*) FROM Optimization_Log) AS Logs;</code></pre>
+                <span class="label">OUTPUT</span>
+                <pre class="result-pre"><code>+-----+-----------+------+
+| DCs | Workloads | Logs |
++-----+-----------+------+
+| 5   | 12        | 8    |
++-----+-----------+------+</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Today's Water Consumption</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT SUM(water_used_liters) FROM Water_Consumption WHERE date = CURDATE();</code></pre>
+                <span class="label">OUTPUT</span>
+                <pre class="result-pre"><code>+-------------------------+
+| SUM(water_used_liters)  |
++-------------------------+
+| 762.35                  |
++-------------------------+</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Current Month Totals</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT SUM(water_used_liters) FROM Water_Consumption WHERE date >= DATE_FORMAT(CURDATE(), '%Y-%m-01');</code></pre>
+                <span class="label">OUTPUT</span>
+                <pre class="result-pre"><code>+-------------------------+
+| SUM(water_used_liters)  |
++-------------------------+
+| 3520.10                 |
++-------------------------+</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">30D Trend API (Graphing)</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT dc.name, wc.date, SUM(wc.water_used_liters) AS total
+FROM Water_Consumption wc JOIN DataCenter dc ON wc.data_center_id = dc.data_center_id
+WHERE wc.date >= DATE_SUB(CURDATE(), INTERVAL 29 DAY)
+GROUP BY dc.name, wc.date ORDER BY wc.date;</code></pre>
+            </div>
+        </div>
+
+        <!-- 3. DATA CENTRES -->
+        <div class="window-card">
+            <h2>🏢 3. Data Centres Window</h2>
+            <span class="window-desc">Facility node management.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">List All Sites</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT * FROM DataCenter ORDER BY name ASC;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">CRUD Operations</span><span class="badge badge-create">CUD</span></div>
+                <pre><code>INSERT INTO DataCenter (name, location) VALUES ('AquaCore Hub', 'Paris, FR');
+UPDATE DataCenter SET name='Alpha Prime', location='UK' WHERE data_center_id=1;
+DELETE FROM DataCenter WHERE data_center_id=5;</code></pre>
+                <span class="label">OUTPUT</span>
+                <pre class="result-pre"><code>Query OK, 1 row affected (0.01 sec)</code></pre>
+            </div>
+        </div>
+
+        <!-- 4. AI WORKLOADS -->
+        <div class="window-card">
+            <h2>🤖 4. AI Workloads Window</h2>
+            <span class="window-desc">Task classification and resource mapping.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">List Workloads with Join</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT aw.*, dc.name AS dc_name FROM AI_Workload aw 
+LEFT JOIN DataCenter dc ON aw.data_center_id = dc.data_center_id;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">CRUD Operations</span><span class="badge badge-create">CUD</span></div>
+                <pre><code>INSERT INTO AI_Workload (name, type, data_center_id) VALUES ('BERT v2', 'Inference', 2);
+UPDATE AI_Workload SET type='Training' WHERE workload_id=12;
+DELETE FROM AI_Workload WHERE workload_id=12;</code></pre>
+            </div>
+        </div>
+
+        <!-- 5. WATER CONSUMPTION -->
+        <div class="window-card">
+            <h2>💧 5. Water Consumption Window</h2>
+            <span class="window-desc">Sustainability tracking and history.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Search History w/ Filters</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT * FROM Water_Consumption WHERE data_center_id=1 AND date >= '2026-03-01';</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Aggregate Consumption (Table)</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT dc.name, SUM(wc.water_used_liters) AS total 
+FROM DataCenter dc JOIN Water_Consumption wc ON dc.data_center_id = wc.data_center_id 
+GROUP BY dc.name;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">CRUD Operations</span><span class="badge badge-create">CUD</span></div>
+                <pre><code>INSERT INTO Water_Consumption (water_used_liters, date, data_center_id) VALUES (45.5, CURDATE(), 2);
+UPDATE Water_Consumption SET water_used_liters=50.0 WHERE water_id=50;
+DELETE FROM Water_Consumption WHERE water_id=50;</code></pre>
+            </div>
+        </div>
+
+        <!-- 6. COOLING SYSTEMS -->
+        <div class="window-card">
+            <h2>❄️ 6. Cooling Systems Window</h2>
+            <span class="window-desc">Infrastructure hardware efficiency tuning.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">List Existing Systems</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT * FROM Cooling_System;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">CRUD Operations</span><span class="badge badge-create">CUD</span></div>
+                <pre><code>INSERT INTO Cooling_System (type, efficiency, data_center_id) VALUES ('Evaporative', 0.89, 2);
+UPDATE Cooling_System SET efficiency=0.91 WHERE cooling_id=1;
+DELETE FROM Cooling_System WHERE cooling_id=1;</code></pre>
+            </div>
+        </div>
+
+        <!-- 7. MONITORING -->
+        <div class="window-card">
+            <h2>👁️ 7. Monitoring Assignments</h2>
+            <span class="window-desc">Bridging personnel to facility oversight.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">List Matrix (Triple Join)</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT m.*, u.name, dc.name 
+FROM Monitoring m 
+JOIN User u ON m.user_id = u.user_id 
+JOIN DataCenter dc ON m.data_center_id = dc.data_center_id;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Assign/Revoke</span><span class="badge badge-create">CD</span></div>
+                <pre><code>INSERT INTO Monitoring (user_id, data_center_id) VALUES (2, 4);
+DELETE FROM Monitoring WHERE user_id=2 AND data_center_id=4;</code></pre>
+            </div>
+        </div>
+
+        <!-- 8. OPTIMIZATION LOGS -->
+        <div class="window-card">
+            <h2>📝 8. Optimization Logs Window</h2>
+            <span class="window-desc">Narrative audit trail for administrative actions.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Filtered Search Logs</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT ol.*, dc.name FROM Optimization_Log ol LEFT JOIN DataCenter dc ON ol.data_center_id = dc.data_center_id;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Add/Remove Entry</span><span class="badge badge-create">CD</span></div>
+                <pre><code>INSERT INTO Optimization_Log (note, data_center_id) VALUES ('Firmware patch 2.1', 3);
+DELETE FROM Optimization_Log WHERE log_id = 9;</code></pre>
+            </div>
+        </div>
+
+        <!-- 9. ANALYTICS REPORTS -->
+        <div class="window-card">
+            <h2>📈 9. Analytics Reports Window</h2>
+            <span class="window-desc">High-level intelligence and multi-month trends.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Monthly Trend API</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT dc.name, DATE_FORMAT(wc.date, '%Y-%m') AS month, SUM(wc.water_used_liters) AS total
+FROM Water_Consumption wc JOIN DataCenter dc ON wc.data_center_id = dc.data_center_id 
+GROUP BY dc.name, month ORDER BY month;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Efficiency Benchmark (Joined)</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT dc.name, cs.efficiency, COALESCE(SUM(wc.water_used_liters), 0) AS total
+FROM DataCenter dc JOIN Cooling_System cs ON dc.data_center_id = cs.dc_id 
+LEFT JOIN Water_Consumption wc ON dc.data_center_id = wc.dc_id 
+GROUP BY dc.name, cs.efficiency;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Workload Distribution</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT type, COUNT(workload_id) FROM AI_Workload GROUP BY type;</code></pre>
+            </div>
+        </div>
+
+        <!-- 10. USERS & ROLES -->
+        <div class="window-card">
+            <h2>👥 10. Users & Roles Window</h2>
+            <span class="window-desc">Personnel and access management.</span>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">User Directory (Joined Role)</span><span class="badge badge-read">READ</span></div>
+                <pre><code>SELECT u.*, r.role_name FROM User u JOIN Role r ON u.role_id = r.role_id;</code></pre>
+            </div>
+            <div class="op-box">
+                <div class="op-header"><span class="op-name">Add/Edit/Delete User</span><span class="badge badge-create">CUD</span></div>
+                <pre><code>INSERT INTO User (name, email, password_hash, role_id) VALUES ('Alice','alice@..','..',2);
+UPDATE User SET name='Alice Chen', role_id=1 WHERE user_id=2;
+DELETE FROM User WHERE user_id=4;</code></pre>
+            </div>
+        </div>
+
+        <footer>
+            AquaCore Full CRUD SQL Master Presentation — EVERY SYSTEM QUERY DOCUMENTED — 2026
+        </footer>
+    </div>
+</body>
+</html>

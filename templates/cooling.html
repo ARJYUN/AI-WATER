@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Cooling Systems{% endblock %}
+{% block page_title %}Cooling Systems{% endblock %}
+{% block breadcrumb %}Data / Cooling Systems{% endblock %}
+
+{% block topbar_actions %}
+{% if current_user.is_admin %}
+<button class="btn btn-primary btn-sm" onclick="openModal('addCoolingModal')">＋ Add System</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><span class="icon">❄️</span> Cooling Systems ({{ systems|length }})</span>
+    <div class="search-bar" style="width:240px">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="coolingSearch" placeholder="Search…">
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table id="coolingTable">
+      <thead>
+        <tr><th>#</th><th>Type</th><th>Efficiency</th><th>Data Centre</th>
+          {% if current_user.is_admin %}<th>Actions</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for cs in systems %}
+        <tr>
+          <td class="text-muted">{{ cs.cooling_id }}</td>
+          <td>{{ cs.type }}</td>
+          <td>
+            {% set eff = cs.efficiency|float %}
+            <span class="badge {% if eff >= 90 %}badge-teal{% elif eff >= 75 %}badge-cyan{% else %}badge-amber{% endif %}">
+              {{ eff }}%
+            </span>
+          </td>
+          <td>{{ cs.data_center.name if cs.data_center else '—' }}</td>
+          {% if current_user.is_admin %}
+          <td>
+            <div class="d-flex gap-8">
+              <button class="btn btn-ghost btn-sm" onclick="openModal('editCoolingModal{{ cs.cooling_id }}')">✏️</button>
+              <form method="POST" action="{{ url_for('cooling.delete_cooling', cooling_id=cs.cooling_id) }}"
+                    onsubmit="return confirm('Delete this cooling system?')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+              </form>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+        {% if not systems %}
+        <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">❄️</div><p>No cooling systems yet.</p></div></td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if current_user.is_admin %}
+<div id="addCoolingModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Cooling System</div>
+      <button class="modal-close" onclick="closeModal('addCoolingModal')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('cooling.add_cooling') }}">
+      <div class="form-group">
+        <label>Type</label>
+        <select name="type" required>
+          <option value="">-- Select type --</option>
+          {% for t in ['Liquid Cooling','Air Cooling','Evaporative Cooling','Immersion Cooling','Hybrid Cooling'] %}
+          <option>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Efficiency (%)</label><input type="number" step="0.01" min="0" max="100" name="efficiency" placeholder="95.00" required></div>
+      <div class="form-group">
+        <label>Data Centre (1:1)</label>
+        <select name="data_center_id">
+          <option value="">-- None --</option>
+          {% for dc in free_dcs %}<option value="{{ dc.data_center_id }}">{{ dc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('addCoolingModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add System</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% for cs in systems %}
+<div id="editCoolingModal{{ cs.cooling_id }}" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Cooling System</div>
+      <button class="modal-close" onclick="closeModal('editCoolingModal{{ cs.cooling_id }}')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('cooling.edit_cooling', cooling_id=cs.cooling_id) }}">
+      <div class="form-group">
+        <label>Type</label>
+        <select name="type" required>
+          {% for t in ['Liquid Cooling','Air Cooling','Evaporative Cooling','Immersion Cooling','Hybrid Cooling'] %}
+          <option {% if cs.type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Efficiency (%)</label><input type="number" step="0.01" name="efficiency" value="{{ cs.efficiency }}" required></div>
+      <div class="form-group">
+        <label>Data Centre</label>
+        <select name="data_center_id">
+          <option value="">-- None --</option>
+          {% for dc in dcs %}<option value="{{ dc.data_center_id }}" {% if cs.data_center_id == dc.data_center_id %}selected{% endif %}>{{ dc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('editCoolingModal{{ cs.cooling_id }}')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

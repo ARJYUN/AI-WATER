@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block breadcrumb %}Operations / Reports{% endblock %}
+
+{% block content %}
+<div class="charts-grid">
+  <!-- Monthly Trend -->
+  <div class="card" style="grid-column: 1 / -1">
+    <div class="card-header">
+      <span class="card-title"><span class="icon">📈</span> Monthly Water Usage Trend per Data Centre</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container" style="height:320px">
+        <canvas id="monthlyTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cooling Efficiency -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><span class="icon">❄️</span> Cooling Efficiency vs Water Usage</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="coolingChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workload Pie -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><span class="icon">🤖</span> Workload Type Breakdown</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="workloadPieChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

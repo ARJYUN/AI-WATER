@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Optimization Logs{% endblock %}
+{% block page_title %}Optimization Logs{% endblock %}
+{% block breadcrumb %}Operations / Audit Trail{% endblock %}
+
+{% block topbar_actions %}
+{% if current_user.is_admin %}
+<button class="btn btn-primary btn-sm" onclick="openModal('addLogModal')">＋ Add Entry</button>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="GET" action="{{ url_for('logs.list_logs') }}">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label>Data Centre</label>
+        <select name="dc_id">
+          <option value="">All Centres</option>
+          {% for dc in dcs %}<option value="{{ dc.data_center_id }}" {% if dc_filter == dc.data_center_id|string %}selected{% endif %}>{{ dc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>From</label>
+        <input type="date" name="date_from" value="{{ date_from or '' }}">
+      </div>
+      <div class="filter-group">
+        <label>To</label>
+        <input type="date" name="date_to" value="{{ date_to or '' }}">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{{ url_for('logs.list_logs') }}" class="btn btn-ghost btn-sm">Reset</a>
+    </div>
+  </form>
+
+  <div class="card-header" style="border-top:none">
+    <span class="card-title"><span class="icon">📋</span> Log Entries ({{ logs|length }})</span>
+    <div class="search-bar" style="width:240px">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="logSearch" placeholder="Search…">
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table id="logsTable">
+      <thead>
+        <tr><th>#</th><th>Timestamp</th><th>Data Centre</th><th>Note</th>
+          {% if current_user.is_admin %}<th>Action</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="text-muted">{{ log.log_id }}</td>
+          <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M') if log.timestamp else '—' }}</td>
+          <td>{{ log.data_center.name if log.data_center else '—' }}</td>
+          <td style="max-width:400px;white-space:normal">{{ log.note }}</td>
+          {% if current_user.is_admin %}
+          <td>
+            <form method="POST" action="{{ url_for('logs.delete_log', log_id=log.log_id) }}"
+                  onsubmit="return confirm('Delete this log entry?')">
+              <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+        {% if not logs %}
+        <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📋</div><p>No log entries found.</p></div></td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if current_user.is_admin %}
+<div id="addLogModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Optimization Log</div>
+      <button class="modal-close" onclick="closeModal('addLogModal')">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('logs.add_log') }}">
+      <div class="form-group">
+        <label>Data Centre</label>
+        <select name="data_center_id">
+          <option value="">-- None --</option>
+          {% for dc in dcs %}<option value="{{ dc.data_center_id }}">{{ dc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Note</label>
+        <textarea name="note" placeholder="Describe the optimisation action…" required></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('addLogModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
